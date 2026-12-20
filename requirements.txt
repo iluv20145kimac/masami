@@ -1,0 +1,4 @@
+constants==2023.2.0
+discord.py==2.7.1
+openai==3.74.1
+Requests==2.34.2
