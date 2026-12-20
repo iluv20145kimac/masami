@@ -34,8 +34,9 @@ class AI(commands.Cog):
 
         user_message = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
         messages = [{"role": "user", "content": user_message}]
-
-        ai_response = await self.get_chat_response(messages)
+        async with message.channel.typing():
+            ai_response = await self.get_chat_response(messages)
+            
         await message.reply(ai_response)
 
 async def setup(bot):
