@@ -1,11 +1,11 @@
 masami v2
 
-
 # setup
 
 rename example.constants.py to constants.py
 
 fill in the token, bot devs, dev guild, log id, message log id, api key, openai endpoint url, prompt, model, temp
+
 
 
 
