@@ -8,7 +8,6 @@ from constants import TOKEN, BOT_DEVS, DEV_GUILD, LOG_CHANNEL
 intents = discord.Intents.default()
 intents.message_content = True
 
-# I don't want it to reply to everyone or role pings
 allowed_mentions = discord.AllowedMentions(everyone=False, roles=False)
 
 class Bot(commands.Bot):
