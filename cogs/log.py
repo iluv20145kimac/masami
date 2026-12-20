@@ -2,12 +2,55 @@ import os
 import discord
 from discord import app_commands
 from discord.ext import commands
-
-from constants import DEV_GUILD, LOG_CHANNEL
+import traceback
+from constants import DEV_GUILD, LOG_CHANNEL, MESSAGE_LOG
 
 class log(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        
+    async def send_log(self, title: str, description: str, error: Exception = None):
+        try:
+            log_channel = self.bot.get_channel(LOG_CHANNEL)
+            if not log_channel:
+                log_channel = await self.bot.fetch_channel(LOG_CHANNEL)
+            
+            embed = discord.Embed(
+                title=title,
+                description=description,
+                color=discord.Color.red() if error else discord.Color.blue()
+            )
+            
+            if error:
+                error_traceback = traceback.format_exc()
+                embed.add_field(name="Error:", value=f"```{error_traceback[:1000]}```", inline=False)
+            
+            await log_channel.send(embed=embed)
+        except Exception as e:
+            print(f"ts so broken it cant send an error {e}")
+
+    async def send_msglog(self, title: str, content: str, guild_name: str = None, channel_name: str = None, user_info: str = None):
+        try:
+            msglog_channel = self.bot.get_channel(MESSAGE_LOG)
+            if not msglog_channel:
+                msglog_channel = await self.bot.fetch_channel(MESSAGE_LOG)
+            
+            msgembed = discord.Embed(
+                title=title,
+                description=content,
+                color=discord.Color.green()
+            )
+            
+            if guild_name:
+                msgembed.add_field(name="server", value=guild_name, inline=True)
+            if channel_name:
+                msgembed.add_field(name="channel", value=channel_name, inline=True)
+            if user_info:
+                msgembed.add_field(name="user", value=user_info, inline=True)
+            
+            await msglog_channel.send(embed=msgembed)
+        except Exception as e:
+            print(f"Failed to send a message log! {e}")
 
 
 async def setup(bot):

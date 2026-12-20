@@ -3,6 +3,7 @@ import discord
 import io
 import requests
 import base64
+import traceback
 from discord import app_commands
 from discord.ext import commands
 from openai import AsyncOpenAI
@@ -32,72 +33,122 @@ class AI(commands.Cog):
             return
         if not self.bot.user.mentioned_in(message):
             return
-
-        channel_id = message.channel.id
-        user_id = message.author.id
         
-        prompt_text = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
+        try:
+            channel_id = message.channel.id
+            user_id = message.author.id
+            
+            prompt_text = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
 
-        image_data_urls = []
-        for attachment in message.attachments:
-            if attachment.content_type and attachment.content_type.startswith('image/'):
-                try:
-                    img_bytes = await attachment.read()
-                    b64_str = base64.b64encode(img_bytes).decode('utf-8')
-                    image_data_urls.append(f"data:{attachment.content_type};base64,{b64_str}")
-                except Exception as e:
-                    print(f"Failed to process image: {e}")
+            image_data_urls = []
+            for attachment in message.attachments:
+                if attachment.content_type and attachment.content_type.startswith('image/'):
+                    try:
+                        img_bytes = await attachment.read()
+                        b64_str = base64.b64encode(img_bytes).decode('utf-8')
+                        image_data_urls.append(f"data:{attachment.content_type};base64,{b64_str}")
+                    except Exception as e:
+                        print(f"Failed to process image: {e}")
 
-        if channel_id not in self.conversation_history:
-            self.conversation_history[channel_id] = []
+            if channel_id not in self.conversation_history:
+                self.conversation_history[channel_id] = []
 
-        formatted_user_text = f"[{user_id}] {prompt_text}"
-        if image_data_urls:
-            content_payload = [{"type": "text", "text": formatted_user_text}]
-            for url in image_data_urls:
-                content_payload.append({"type": "image_url", "image_url": {"url": url}})
-            message_entry = {"role": "user", "content": content_payload}
-        else:
-            message_entry = {"role": "user", "content": formatted_user_text}
-
-        self.conversation_history[channel_id].append(message_entry)
-        if len(self.conversation_history[channel_id]) > 10:
-            self.conversation_history[channel_id] = self.conversation_history[channel_id][-10:]
-
-        messages_payload = [{"role": "system", "content": PROMPT}]
-        sanitized_history = []
-        last_role = None
-        for entry in self.conversation_history[channel_id]:
-            current_role = entry["role"]
-            current_content = entry["content"]
-            if current_role == last_role:
-                prev_content = sanitized_history[-1]["content"]
-                if isinstance(prev_content, str):
-                    prev_list = [{"type": "text", "text": prev_content}]
-                else:
-                    prev_list = list(prev_content)
-                if isinstance(current_content, str):
-                    curr_list = [{"type": "text", "text": current_content}]
-                else:
-                    curr_list = list(current_content)
-                sanitized_history[-1]["content"] = prev_list + curr_list
+            formatted_user_text = f"[{user_id}] {prompt_text}"
+            if image_data_urls:
+                content_payload = [{"type": "text", "text": formatted_user_text}]
+                for url in image_data_urls:
+                    content_payload.append({"type": "image_url", "image_url": {"url": url}})
+                message_entry = {"role": "user", "content": content_payload}
             else:
-                sanitized_history.append(dict(entry))
-                last_role = current_role
+                message_entry = {"role": "user", "content": formatted_user_text}
 
-        while sanitized_history and sanitized_history[0]["role"] != "user":
-            sanitized_history.pop(0)
+            self.conversation_history[channel_id].append(message_entry)
+            if len(self.conversation_history[channel_id]) > 10:
+                self.conversation_history[channel_id] = self.conversation_history[channel_id][-10:]
 
-        messages_payload.extend(sanitized_history)
+            messages_payload = [{"role": "system", "content": PROMPT}]
+            sanitized_history = []
+            last_role = None
+            for entry in self.conversation_history[channel_id]:
+                current_role = entry["role"]
+                current_content = entry["content"]
+                if current_role == last_role:
+                    prev_content = sanitized_history[-1]["content"]
+                    if isinstance(prev_content, str):
+                        prev_list = [{"type": "text", "text": prev_content}]
+                    else:
+                        prev_list = list(prev_content)
+                    if isinstance(current_content, str):
+                        curr_list = [{"type": "text", "text": current_content}]
+                    else:
+                        curr_list = list(current_content)
+                    sanitized_history[-1]["content"] = prev_list + curr_list
+                else:
+                    sanitized_history.append(dict(entry))
+                    last_role = current_role
 
-        async with message.channel.typing():
-            ai_response = await self.get_chat_response(messages_payload)
+            while sanitized_history and sanitized_history[0]["role"] != "user":
+                sanitized_history.pop(0)
 
-        self.conversation_history[channel_id].append({"role": "assistant", "content": ai_response})
-        if len(self.conversation_history[channel_id]) > 10:
-            self.conversation_history[channel_id] = self.conversation_history[channel_id][-10:]
+            messages_payload.extend(sanitized_history)
 
-        await message.reply(ai_response)
+            async with message.channel.typing():
+                ai_response = await self.get_chat_response(messages_payload)
+
+            self.conversation_history[channel_id].append({"role": "assistant", "content": ai_response})
+            if len(self.conversation_history[channel_id]) > 10:
+                self.conversation_history[channel_id] = self.conversation_history[channel_id][-10:]
+            
+            await message.reply(ai_response)
+            
+            log_cog = self.bot.get_cog("log")
+            if log_cog:
+                guild_name = message.guild.name if message.guild else "DM"
+                channel_name = message.channel.name if hasattr(message.channel, 'name') else str(message.channel.id)
+                user_info = f"{message.author.name} ({message.author.id})"
+                
+                # shorten the spam
+                msg_content = prompt_text[:1000] if len(prompt_text) > 1000 else prompt_text
+                
+                # log the junk people send it
+                await log_cog.send_msglog(
+                    title="user message",
+                    content=f"**input**\n{msg_content}",
+                    guild_name=guild_name,
+                    channel_name=channel_name,
+                    user_info=user_info
+                )
+                
+                # log whatever tf it sends
+                reply_content = ai_response[:1000] if len(ai_response) > 1000 else ai_response
+                await log_cog.send_msglog(
+                    title="my reply",
+                    content=f"**output:**\n{reply_content}",
+                    guild_name=guild_name,
+                    channel_name=channel_name,
+                    user_info=f"bot: {self.bot.user.name}" # idk why we do this
+                )
+
+        except Exception as e:
+            error_embed = discord.Embed(
+                title="Uh oh, this is awkward",
+                description="Welp, looks like something went wrong.",
+                color=discord.Color.red()
+            )
+            await message.reply(embed=error_embed)
+
+            # send to the log cog
+            log_cog = self.bot.get_cog("log")
+            if log_cog:
+                error_details = traceback.format_exc()
+                await log_cog.send_log(
+                    title="Uh oh",
+                    description=f"AI cog in {message.channel.name} ({message.channel.id})\nUser: {message.author.name} ({message.author.id})",
+                    error=e
+                )
+            else:
+                print(f"i cant find the log cog, is it in cogs/log.py? {traceback.format_exc()}")
+
 
 async def setup(bot):
     await bot.add_cog(AI(bot))
