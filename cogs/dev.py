@@ -17,7 +17,7 @@ class dev(commands.Cog):
         message = await interaction.followup.send(content="Pulling changes...")
         try:
             call(['git', 'pull'])
-            await message.edit(content="I've pulled any changes and will restart.")
+            await message.edit(content="I've pulled any changes ig")
             await self.bot.close()
         except Exception as e:
             print("Error with pull {e}") # this command is like the one in arukoru, as well, yknow
