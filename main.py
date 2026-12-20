@@ -13,9 +13,13 @@ allowed_mentions = discord.AllowedMentions(everyone=False, roles=False)
 
 class Bot(commands.Bot):
     async def prep(self):
-        await self.tree.sync()
-        await self.tree.sync(guild=discord.Object(id=DEV_GUILD)) # ik this from when i was working on arukoru
-        print("Bot commands have been synced!")
+        try:
+            await self.tree.sync()
+            print("Bot commands have been synced!")
+        except Exception as e:
+            print(f"Error in prep: {e}")
+            import traceback
+            traceback.print_exc()
 
 bot = Bot(intents=intents, allowed_mentions=allowed_mentions, command_prefix=commands.when_mentioned)
 
@@ -35,6 +39,7 @@ async def load_extensions():
 
 @bot.event 
 async def on_ready():
+    await bot.prep()
     print(f"Logged in as {bot.user}")
 
 
