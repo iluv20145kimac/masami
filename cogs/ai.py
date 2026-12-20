@@ -32,10 +32,10 @@ class AI(commands.Cog):
         if not self.bot.user.mentioned_in(message):
             return
 
-        user_message = message.content.replace(f"<@{bot.user.id}>", "").strip()
+        user_message = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
         messages = [{"role": "user", "content": user_message}]
 
-        ai_response = await self.get_cog("ai").get_chat_response(messages)
+        ai_response = await self.get_chat_response(messages)
         await message.reply(ai_response)
 
 async def setup(bot):
