@@ -1,4 +1,5 @@
 import os
+import asyncio
 import discord
 from discord.ext import commands
 
@@ -10,13 +11,13 @@ intents.message_content = True
 # I don't want it to reply to everyone or role pings
 allowed_mentions = discord.AllowedMentions(everyone=False, roles=False)
 
-class bot(commands.bot):
+class Bot(commands.Bot):
     async def prep(self):
         await self.tree.sync()
-        await self.tree.sync(guild=discord.Object(ID=DEV_GUILD)) # ik this from when i was working on arukoru
+        await self.tree.sync(guild=discord.Object(id=DEV_GUILD)) # ik this from when i was working on arukoru
         print("Bot commands have been synced!")
 
-bot = bot(intents=intents, allowed_mentions=allowed_mentions)
+bot = Bot(intents=intents, allowed_mentions=allowed_mentions, command_prefix=commands.when_mentioned)
 
 # I will do something like arukoru here for cogs as it is the only time i have worked with cogs
 
@@ -36,3 +37,14 @@ async def load_extensions():
 async def on_ready():
     print(f"Logged in as {bot.user}")
 
+
+
+
+
+
+async def main():
+    async with bot:
+        await load_extensions()
+        await bot.start(TOKEN)
+
+asyncio.run(main())

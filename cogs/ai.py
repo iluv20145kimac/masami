@@ -22,8 +22,8 @@ class AI(commands.Cog):
             messages=full_messages,
         )
         
-        return response.choices[0].message.content
+            return response.choices[0].message.content
 
 
-        async def setup(bot):
-            await bot.add_cog(AI(bot))
+async def setup(bot):
+    await bot.add_cog(AI(bot))
