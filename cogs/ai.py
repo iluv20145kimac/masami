@@ -143,7 +143,7 @@ class AI(commands.Cog):
                 error_details = traceback.format_exc()
                 await log_cog.send_log(
                     title="Uh oh",
-                    description=f"AI cog in {message.channel.name} ({message.channel.id})\nUser: {message.author.name} ({message.author.id})",
+                    description=f"Uh oh! Something happened in {message.channel.name} ({message.channel.id})\nUser: {message.author.name} ({message.author.id})",
                     error=e
                 )
             else:

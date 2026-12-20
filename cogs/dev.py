@@ -20,7 +20,7 @@ class dev(commands.Cog):
             await message.edit(content="I've pulled any changes and will restart.")
             await self.bot.close()
         except Exception as e:
-            print("Error with pull {e}")
+            print("Error with pull {e}") # this command is like the one in arukoru, as well, yknow
 
 async def setup(bot):
     await bot.add_cog(dev(bot))
