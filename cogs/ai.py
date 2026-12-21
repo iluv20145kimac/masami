@@ -26,7 +26,6 @@ class AI(commands.Cog):
             temperature=TEMPERATURE
         )
         return response.choices[0].message.content
-
     @commands.Cog.listener()
     async def on_message(self, message):
         if message.author == self.bot.user:
@@ -125,8 +124,7 @@ class AI(commands.Cog):
                     title="my reply",
                     content=f"**output:**\n{reply_content}",
                     guild_name=guild_name,
-                    channel_name=channel_name,
-                    user_info=f"bot: {self.bot.user.name}" # idk why we do this
+                    channel_name=channel_name
                 )
 
         except Exception as e:
@@ -148,6 +146,38 @@ class AI(commands.Cog):
                 )
             else:
                 print(f"i cant find the log cog, is it in cogs/log.py? {traceback.format_exc()}")
+    @app_commands.command(name="trigger", description="oh god...")
+    async def trigger(self, interaction: discord.Interaction):
+        await interaction.response.defer()
+        try:
+            messages = []
+            mesg_log = ""
+            async for msg in interaction.channel.history(limit=15):
+                if msg.author.bot or not msg.content: continue
+                messages.append(f"{msg.author.display_name}: {msg.content}")
+            messages.reverse()
+            mesg_log = "\n".join(messages)
+            if not mesg_log:
+                await interaction.followup.send("uhm, theres like nothing here.")
+                return
+            messages_payload = [
+                {"role": "system", "content": "please make a 1-2 sentence unhinged responce based on these messages. Only respond with 1, do not respond with more than one or options."},
+                {"role": "user", "content": mesg_log}
+            ]
+            reply_content = messages_payload[:1000] if len(messages_payload) > 1000 else messages_payload
+            log_cog = self.bot.get_cog("log")
+
+            output = await self.get_chat_response(messages_payload)
+            await log_cog.send_msglog(
+                title="OMG TRIGGERED",
+                content=f"**crazy message** \n{output}"
+                )
+
+            await interaction.followup.send(output[:2000])
+
+        except Exception as e:
+            print(f"Uh oh, this is awkward, something went wrong: {e}")
+            await interaction.followup.send(f"Uh oh, this is awkward, something went wrong: {e}")
 
 
 async def setup(bot):
