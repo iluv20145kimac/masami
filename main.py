@@ -27,7 +27,8 @@ bot = Bot(intents=intents, allowed_mentions=allowed_mentions, command_prefix=com
 cog_list = [
     "cogs.dev",
     "cogs.ai",
-    "cogs.log"
+    "cogs.log",
+    "cogs.misc"
 ]
 
 
