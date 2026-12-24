@@ -164,7 +164,7 @@ class AI(commands.Cog):
                 await interaction.followup.send("uhm, theres like nothing here.")
                 return
             messages_payload = [
-                {"role": "system", "content": "please make a 1-2 sentence unhinged responce based on these messages. Only respond with 1, do not respond with more than one or options."},
+                {"role": "system", "content": "please make a 1-2 sentence unhinged responce based on these messages. Only respond with 1, do not respond with more than one or options, make it extremely crazy."},
                 {"role": "user", "content": mesg_log}
             ]
             reply_content = messages_payload[:1000] if len(messages_payload) > 1000 else messages_payload
