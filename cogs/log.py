@@ -42,11 +42,11 @@ class log(commands.Cog):
             )
             
             if guild_name:
-                msgembed.add_field(name="server", value=guild_name, inline=True)
+                msgembed.add_field(name="Server", value=guild_name, inline=True)
             if channel_name:
-                msgembed.add_field(name="channel", value=channel_name, inline=True)
+                msgembed.add_field(name="Channel", value=channel_name, inline=True)
             if user_info:
-                msgembed.add_field(name="user", value=user_info, inline=True)
+                msgembed.add_field(name="User", value=user_info, inline=True)
             
             await msglog_channel.send(embed=msgembed)
         except Exception as e:
