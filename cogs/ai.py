@@ -3,7 +3,9 @@ import discord
 import io
 import requests
 import base64
+import sys
 import traceback
+from subprocess import call
 from discord import app_commands
 from discord.ext import commands
 from openai import AsyncOpenAI
@@ -144,6 +146,7 @@ class AI(commands.Cog):
                     description=f"Uh oh! Something happened in {message.channel.name} ({message.channel.id})\nUser: {message.author.name} ({message.author.id})",
                     error=e
                 )
+                await self.bot.close()
             else:
                 print(f"i cant find the log cog, is it in cogs/log.py? {traceback.format_exc()}")
     @app_commands.command(name="trigger", description="oh god...")
@@ -178,7 +181,6 @@ class AI(commands.Cog):
         except Exception as e:
             print(f"Uh oh, this is awkward, something went wrong: {e}")
             await interaction.followup.send(f"Uh oh, this is awkward, something went wrong: {e}")
-
-
+            await self.bot.close()
 async def setup(bot):
     await bot.add_cog(AI(bot))
