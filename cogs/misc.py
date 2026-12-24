@@ -19,7 +19,14 @@ class misc(commands.Cog):
             f"I am running discord.py {dpy_version}\nI am running on {kernel}\nI was made by <@1098183218798284891>",
             ephemeral=True
         )
-
+    
+    @app_commands.guild_only()
+    @app_commands.default_permissions(moderate_members=True)
+    @app_commands.command(name="speak")
+    async def yap(self, interaction: discord.Interaction, message: app_commands.Range[str, 1, 1500]):
+        channel = interaction.channel
+        await channel.send(f"{message}\n [SYSTEM: fyi, this was sent by {interaction.user.mention}]")
+        await interaction.response.send_message("ive sent the thing", ephemeral=True)
 
 async def setup(bot):
     await bot.add_cog(misc(bot))
