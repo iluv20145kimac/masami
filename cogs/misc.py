@@ -1,5 +1,7 @@
 import os
 import discord
+import typing
+from typing import Literal
 from discord import app_commands
 from discord.ext import commands
 from subprocess import call
@@ -28,17 +30,18 @@ class misc(commands.Cog):
         await channel.send(f"{message}\n [SYSTEM: fyi, this was sent by {interaction.user.mention}]")
         await interaction.response.send_message("ive sent the thing", ephemeral=True)
 
-    @app_commands.command(name="issue")
-    async def bug(self, interaction: discord.Interaction, issue: app_commands.Range[str, 1, 1900]):
+    @app_commands.command(name="request", description="Report a bug, or submit a feature request!")
+    async def bug(self, interaction: discord.Interaction, issue: app_commands.Range[str, 1, 1900], type: Literal["Bug", "Feature"]):
         log_cog = self.bot.get_cog("log")
         try:
             if log_cog:
                 userid = interaction.user.name
 
                 await log_cog.send_bug(
-                    title="Bug report",
+                    title="Bug report/Feature request",
                     issue=f"{issue}",
-                    userid=userid
+                    userid=userid,
+                    type=f"{type}"
                 )
             await interaction.response.send_message("Bug report has been sent!", ephemeral=True)
         except Exception as e:

@@ -52,7 +52,7 @@ class log(commands.Cog):
         except Exception as e:
             print(f"Failed to send a message log! {e}")
 
-    async def send_bug(self, title: str, issue: str, userid: str = None):
+    async def send_bug(self, title: str, issue: str, userid: str = None, type: str = None):
         try:
             bug_channel = self.bot.get_channel(BUG_CHANNEL)
             if not bug_channel:
@@ -66,6 +66,9 @@ class log(commands.Cog):
             
             if userid:
                 bugreport.add_field(name="User", value=userid, inline=True)
+
+            if type:
+                bugreport.add_field(name="Type", value=type, inline=True)
             
             await bug_channel.send(embed=bugreport)
         except Exception as e:
