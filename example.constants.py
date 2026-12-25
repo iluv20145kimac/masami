@@ -8,3 +8,5 @@ OPENAI_URL = "" # you may have to add /v1 to the end of the url!
 MODEL = ""
 PROMPT = ""
 TEMPERATURE = 
+BUG_CHANNEL =
+VERSION = ""

@@ -3,7 +3,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 import traceback
-from constants import DEV_GUILD, LOG_CHANNEL, MESSAGE_LOG
+from constants import DEV_GUILD, LOG_CHANNEL, MESSAGE_LOG, BUG_CHANNEL
 
 class log(commands.Cog):
     def __init__(self, bot):
@@ -52,6 +52,24 @@ class log(commands.Cog):
         except Exception as e:
             print(f"Failed to send a message log! {e}")
 
+    async def send_bug(self, title: str, issue: str, userid: str = None):
+        try:
+            bug_channel = self.bot.get_channel(BUG_CHANNEL)
+            if not bug_channel:
+                bug_channel = await self.bot.fetch_channel(BUG_CHANNEL)
+            
+            bugreport = discord.Embed(
+                title=title,
+                description=issue,
+                color=discord.Color.teal()
+            )
+            
+            if userid:
+                bugreport.add_field(name="User", value=userid, inline=True)
+            
+            await bug_channel.send(embed=bugreport)
+        except Exception as e:
+            print(f"bug report failed {e}")
 
 async def setup(bot):
     await bot.add_cog(log(bot))

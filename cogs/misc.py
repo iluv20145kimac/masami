@@ -4,7 +4,7 @@ from discord import app_commands
 from discord.ext import commands
 from subprocess import call
 
-from constants import BOT_DEVS
+from constants import BOT_DEVS, DEV_GUILD, BUG_CHANNEL
 
 class misc(commands.Cog):
     def __init__(self, bot):
@@ -28,5 +28,20 @@ class misc(commands.Cog):
         await channel.send(f"{message}\n [SYSTEM: fyi, this was sent by {interaction.user.mention}]")
         await interaction.response.send_message("ive sent the thing", ephemeral=True)
 
+    @app_commands.command(name="issue")
+    async def bug(self, interaction: discord.Interaction, issue: app_commands.Range[str, 1, 1900]):
+        log_cog = self.bot.get_cog("log")
+        try:
+            if log_cog:
+                userid = interaction.user.name
+
+                await log_cog.send_bug(
+                    title="Bug report",
+                    issue=f"{issue}",
+                    userid=userid
+                )
+            await interaction.response.send_message("Bug report has been sent!", ephemeral=True)
+        except Exception as e:
+            print(f"Uh oh: {e}")
 async def setup(bot):
     await bot.add_cog(misc(bot))

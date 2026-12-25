@@ -3,7 +3,7 @@ import asyncio
 import discord
 from discord.ext import commands
 
-from constants import TOKEN, BOT_DEVS, DEV_GUILD, LOG_CHANNEL
+from constants import TOKEN, BOT_DEVS, DEV_GUILD, LOG_CHANNEL, VERSION
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -20,7 +20,7 @@ class Bot(commands.Bot):
             import traceback
             traceback.print_exc()
 
-bot = Bot(intents=intents, allowed_mentions=allowed_mentions, command_prefix=commands.when_mentioned)
+bot = Bot(intents=intents, allowed_mentions=allowed_mentions, command_prefix=commands.when_mentioned, activity=discord.Game(name=f"Running version {VERSION}"))
 
 # I will do something like arukoru here for cogs as it is the only time i have worked with cogs
 
