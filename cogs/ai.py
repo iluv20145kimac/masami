@@ -146,6 +146,7 @@ class AI(commands.Cog):
                     description=f"Uh oh! Something happened in {message.channel.name} ({message.channel.id})\nUser: {message.author.name} ({message.author.id})",
                     error=e
                 )
+                print(f"{e}")
                 await self.bot.close()
             else:
                 print(f"i cant find the log cog, is it in cogs/log.py? {traceback.format_exc()}")
