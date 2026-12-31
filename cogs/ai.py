@@ -173,7 +173,7 @@ class AI(commands.Cog):
 
             output = await self.get_chat_response(messages_payload)
             await log_cog.send_msglog(
-                title="OMG TRIGGERED",
+                title="Oop, I went crazy!",
                 content=f"**crazy message** \n{output}"
                 )
 
