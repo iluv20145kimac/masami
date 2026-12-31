@@ -37,3 +37,4 @@ class dev(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(dev(bot))
+    # osu! is the best game ever! pls play it, osu is here, osu happy, unlike upppy, "upppy unavailable for now. upppy sad. upppy live on in our hearts." from the site, so play osu or else...
