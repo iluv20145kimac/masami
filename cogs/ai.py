@@ -22,7 +22,7 @@ MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
 def shrink_image(img_bytes: bytes) -> tuple[bytes, str]:
     img = Image.open(io.BytesIO(img_bytes))
-    img = img.convert("RGB")
+    img = img.convert("RGB") 
     img.thumbnail((2048, 2048))
     out = io.BytesIO()
     img.save(out, format="JPEG", quality=85)
@@ -60,14 +60,12 @@ class AI(commands.Cog):
                     continue
                 try:
                     img_bytes = await attachment.read()
-                    content_type = attachment.content_type
-                    if len(img_bytes) > MAX_IMAGE_BYTES:
-                        img_bytes, content_type = shrink_image(img_bytes)
+                    img_bytes, content_type = shrink_image(img_bytes)
                     b64_str = base64.b64encode(img_bytes).decode('utf-8')
                     image_data_urls.append(f"data:{content_type};base64,{b64_str}")
                 except Exception as e:
                     print(f"Failed to process {attachment.filename}: {e}")
-
+                    
             if channel_id not in self.conversation_history:
                 self.conversation_history[channel_id] = []
 
