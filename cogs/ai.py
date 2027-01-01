@@ -9,12 +9,24 @@ from subprocess import call
 from discord import app_commands
 from discord.ext import commands
 from openai import AsyncOpenAI
+from PIL import Image
 from constants import BOT_DEVS, OPENAI_URL, API_KEY, MODEL, PROMPT, TEMPERATURE
 
 client = AsyncOpenAI(
     base_url=OPENAI_URL,
     api_key=API_KEY,
 )
+
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"}
+MAX_IMAGE_BYTES = 4 * 1024 * 1024
+
+def shrink_image(img_bytes: bytes) -> tuple[bytes, str]:
+    img = Image.open(io.BytesIO(img_bytes))
+    img = img.convert("RGB")
+    img.thumbnail((2048, 2048))
+    out = io.BytesIO()
+    img.save(out, format="JPEG", quality=85)
+    return out.getvalue(), "image/jpeg"
 
 class AI(commands.Cog):
     def __init__(self, bot):
@@ -34,22 +46,27 @@ class AI(commands.Cog):
             return
         if not self.bot.user.mentioned_in(message):
             return
-        
+
+        message_entry = None
         try:
             channel_id = message.channel.id
             user_id = message.author.id
-            
             prompt_text = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
 
             image_data_urls = []
             for attachment in message.attachments:
-                if attachment.content_type and attachment.content_type.startswith('image/'):
-                    try:
-                        img_bytes = await attachment.read()
-                        b64_str = base64.b64encode(img_bytes).decode('utf-8')
-                        image_data_urls.append(f"data:{attachment.content_type};base64,{b64_str}")
-                    except Exception as e:
-                        print(f"Failed to process image: {e}")
+                if attachment.content_type not in ALLOWED_IMAGE_TYPES:
+                    print(f"Skipping {attachment.filename}: unsupported type {attachment.content_type}")
+                    continue
+                try:
+                    img_bytes = await attachment.read()
+                    content_type = attachment.content_type
+                    if len(img_bytes) > MAX_IMAGE_BYTES:
+                        img_bytes, content_type = shrink_image(img_bytes)
+                    b64_str = base64.b64encode(img_bytes).decode('utf-8')
+                    image_data_urls.append(f"data:{content_type};base64,{b64_str}")
+                except Exception as e:
+                    print(f"Failed to process {attachment.filename}: {e}")
 
             if channel_id not in self.conversation_history:
                 self.conversation_history[channel_id] = []
@@ -99,18 +116,18 @@ class AI(commands.Cog):
             self.conversation_history[channel_id].append({"role": "assistant", "content": ai_response})
             if len(self.conversation_history[channel_id]) > 10:
                 self.conversation_history[channel_id] = self.conversation_history[channel_id][-10:]
-            
+
             await message.reply(ai_response)
-            
+
             log_cog = self.bot.get_cog("log")
             if log_cog:
                 guild_name = message.guild.name if message.guild else "DM"
                 channel_name = message.channel.name if hasattr(message.channel, 'name') else str(message.channel.id)
                 user_info = f"{message.author.name} ({message.author.id})"
-                
+
                 # shorten the spam
                 msg_content = prompt_text[:1000] if len(prompt_text) > 1000 else prompt_text
-                
+
                 # log the junk people send it
                 await log_cog.send_msglog(
                     title="user message",
@@ -119,7 +136,7 @@ class AI(commands.Cog):
                     channel_name=channel_name,
                     user_info=user_info
                 )
-                
+
                 # log whatever tf it sends
                 reply_content = ai_response[:1000] if len(ai_response) > 1000 else ai_response
                 await log_cog.send_msglog(
@@ -130,6 +147,12 @@ class AI(commands.Cog):
                 )
 
         except Exception as e:
+            if message_entry is not None and channel_id in self.conversation_history:
+                self.conversation_history[channel_id] = [
+                    entry for entry in self.conversation_history[channel_id]
+                    if entry is not message_entry
+                ]
+
             error_embed = discord.Embed(
                 title="Uh oh, this is awkward",
                 description="Welp, looks like something went wrong.",
@@ -140,14 +163,11 @@ class AI(commands.Cog):
             # send to the log cog
             log_cog = self.bot.get_cog("log")
             if log_cog:
-                error_details = traceback.format_exc()
                 await log_cog.send_log(
                     title="Uh oh",
                     description=f"Uh oh! Something happened in {message.channel.name} ({message.channel.id})\nUser: {message.author.name} ({message.author.id})",
                     error=e
                 )
-                print(f"{e}")
-                await self.bot.close()
             else:
                 print(f"i cant find the log cog, is it in cogs/log.py? {traceback.format_exc()}")
     @app_commands.command(name="trigger", description="oh god...")
@@ -168,13 +188,13 @@ class AI(commands.Cog):
                 {"role": "system", "content": "please make a 1-2 sentence unhinged responce based on these messages. Only respond with 1, do not respond with more than one or options, make it extremely crazy."},
                 {"role": "user", "content": mesg_log}
             ]
-            reply_content = messages_payload
             log_cog = self.bot.get_cog("log")
 
             output = await self.get_chat_response(messages_payload)
-            await log_cog.send_msglog(
-                title="Oop, I went crazy!",
-                content=f"**crazy message** \n{output}"
+            if log_cog:
+                await log_cog.send_msglog(
+                    title="Oop, I went crazy!",
+                    content=f"**crazy message** \n{output}"
                 )
 
             await interaction.followup.send(output[:2000])
