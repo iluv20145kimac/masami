@@ -168,7 +168,7 @@ class AI(commands.Cog):
                 {"role": "system", "content": "please make a 1-2 sentence unhinged responce based on these messages. Only respond with 1, do not respond with more than one or options, make it extremely crazy."},
                 {"role": "user", "content": mesg_log}
             ]
-            reply_content = messages_payload[:1000] if len(messages_payload) > 1000 else messages_payload
+            reply_content = messages_payload
             log_cog = self.bot.get_cog("log")
 
             output = await self.get_chat_response(messages_payload)
