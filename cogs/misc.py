@@ -1,12 +1,9 @@
 import os
 import discord
-import typing
 from typing import Literal
 from discord import app_commands
 from discord.ext import commands
-from subprocess import call
 
-from constants import BOT_DEVS, DEV_GUILD, BUG_CHANNEL
 
 class misc(commands.Cog):
     def __init__(self, bot):
