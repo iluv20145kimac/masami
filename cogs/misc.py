@@ -68,6 +68,10 @@ class misc(commands.Cog):
     async def token(self, interaction: discord.Interaction):
         await interaction.response.send_message("My token is: ||no im not telling you go away we are smarter than that||")
 
+    @app_commands.command(name="fotonic")
+    async def fotonic(self, interaction: discord.Interaction):
+        await interaction.response.send_message("femboy")
+
 
 
 async def setup(bot):
