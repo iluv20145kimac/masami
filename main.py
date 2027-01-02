@@ -8,7 +8,7 @@ from constants import TOKEN, BOT_DEVS, DEV_GUILD, LOG_CHANNEL, VERSION
 intents = discord.Intents.default()
 intents.message_content = True
 
-allowed_mentions = discord.AllowedMentions(everyone=False, roles=False)
+allowed_mentions = discord.AllowedMentions(everyone=True, roles=True)
 
 class Bot(commands.Bot):
     async def prep(self):
