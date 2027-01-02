@@ -47,8 +47,8 @@ class misc(commands.Cog):
         except Exception as e:
             print(f"Uh oh: {e}")
 
-        @app_commands.command(name="fixbug", description="fix any bug :)")
-        async def fixbug(self, interaction: discord.Interaction):
-            await interaction.response.send_message("🐛🐛🦟🪳🐞")
+    @app_commands.command(name="fixbug", description="fix any bug :)")
+    async def fixbug(self, interaction: discord.Interaction):
+        await interaction.response.send_message("🐛🐛🦟🪳🐞")
 async def setup(bot):
     await bot.add_cog(misc(bot))
