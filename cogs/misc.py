@@ -49,7 +49,7 @@ class misc(commands.Cog):
 
     @app_commands.command(name="fixbug", description="fix any bug :)")
     async def fixbug(self, interaction: discord.Interaction):
-        await interaction.response.send_message("🐛🐛🦟🪳🐞")
+        await interaction.response.send_message("🐛🐛🦟🪳🐞⚙️🛠️🪛")
 
     @app_commands.command(name="osu", description="osu!")
     async def su(self, interaction: discord.Interaction):
@@ -62,6 +62,16 @@ class misc(commands.Cog):
     @app_commands.command(name="samtendo", description="for sam :3")
     async def heheheh(self, interaction: discord.Interaction):
         await interaction.response.send_message("Pretendo > Samtendo, Protarium > Samtendo")
+
+    @app_commands.command(name="todd")
+    async def todd(self, interaction: discord.Interaction):
+        await interaction.response.send_message("vibe")
+
+    @app_commands.command(name="token", description="sends the discord token")
+    async def token(self, interaction: discord.Interaction):
+        await interaction.response.send_message("My token is: ||no im not telling you go away we are smarter than that||")
+
+
 
 async def setup(bot):
     await bot.add_cog(misc(bot))
