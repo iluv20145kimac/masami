@@ -59,5 +59,9 @@ class misc(commands.Cog):
     async def ay(self, interaction: discord.Interaction):
         await interaction.response.send_message("bro cant spell 💔")
 
+    @app_commands.command(name="samtendo", description="for sam :3")
+    async def heheheh(self, interaction: discord.Interaction):
+        await interaction.response.send_message("Pretendo > Samtendo, Protarium > Samtendo")
+
 async def setup(bot):
     await bot.add_cog(misc(bot))
