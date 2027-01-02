@@ -50,5 +50,14 @@ class misc(commands.Cog):
     @app_commands.command(name="fixbug", description="fix any bug :)")
     async def fixbug(self, interaction: discord.Interaction):
         await interaction.response.send_message("🐛🐛🦟🪳🐞")
+
+    @app_commands.command(name="osu", description="osu!")
+    async def su(self, interaction: discord.Interaction):
+        await interaction.response.send_message("osu or else...")
+
+    @app_commands.command(name="aay", description="say but no spell!")
+    async def ay(self, interaction: discord.Interaction):
+        await interaction.response.send_message("bro cant spell 💔")
+
 async def setup(bot):
     await bot.add_cog(misc(bot))
