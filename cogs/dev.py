@@ -26,7 +26,7 @@ class dev(commands.Cog):
             result = subprocess.run(['git', 'pull'], capture_output=True, text=True, timeout=30)
             if result.returncode == 0:
                 if "Already up to date" in result.stdout:
-                    await interaction.followup.send("The bot is running the latest commit that it could find!", ephemeral=True)
+                    await interaction.followup.send("i am running the latest thing that i could find...", ephemeral=True)
                 else:
                     await interaction.followup.send(f"i did the think without breaking https://posifurg.dev/assets/fotonicimages/your_did_it.png \n```\n{result.stdout}\n```", ephemeral=True)
                     await self.bot.close()
