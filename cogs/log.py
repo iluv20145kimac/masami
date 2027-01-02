@@ -1,9 +1,8 @@
 import os
 import discord
-from discord import app_commands
 from discord.ext import commands
 import traceback
-from constants import DEV_GUILD, LOG_CHANNEL, MESSAGE_LOG, BUG_CHANNEL
+from constants import LOG_CHANNEL, MESSAGE_LOG, BUG_CHANNEL
 
 class log(commands.Cog):
     def __init__(self, bot):
